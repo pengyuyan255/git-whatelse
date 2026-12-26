@@ -1,0 +1,77 @@
+# git-whatelse
+
+**提交前，看看还有哪个文件可能漏改了。**
+
+[English](README.md) · [离线盲测](docs/index.html) · [复现回测](#回测)
+
+[Vite 的这次提交](https://github.com/vitejs/vite/commit/3567471998e3da315675086f44368e266c9c0e33)改了两个文件。我们藏起其中一个，只让工具看当时已有的历史。
+
+```text
+已修改    packages/vite/src/node/utils.ts
+建议检查  packages/vite/src/node/__tests__/utils.spec.ts
+
+utils.ts 之前改过 30 次，其中 10 次也改了这个测试文件。
+相关提交  dbce0c6715  9913672bee  ef0dc17ada
+```
+
+第一条建议就找回了测试文件。工具也会猜错。比如[这次 Vite 改动](https://github.com/vitejs/vite/commit/2decae3422bfbb6357e3cc95ec8ee9c97f29e7f0)里，工具首推测试，实际一起改的是另一个源文件。你可以用 `git show --stat <提交号>` 核对依据。
+
+## 快速开始
+
+需要 Python 3.9+ 和 Git 2.31+。[核心程序](whatelse.py)只有一个文件，运行时只依赖 Python 标准库和 Git，无需模型、API 密钥或后台服务。
+
+```sh
+git clone https://github.com/pengyuyan255/git-whatelse.git
+cd git-whatelse
+python whatelse.py --demo
+python whatelse.py -C /你的仓库路径 --backtest 200
+```
+
+演示命令使用虚构数据。历史少于 201 次提交时，可以改成 `--backtest 20`。系统上只有 `python3` 时，用它替换 `python`。打开仓库中的 `docs/index.html` 就能体验三组共 15 道中英双语盲测题，每题都能核对原始提交。
+
+如果想用 Git 子命令，在工具目录运行 `pipx install .`，或在虚拟环境里运行 `python -m pip install .`。确认安装目录中的脚本能通过 PATH 找到，再到想检查的仓库执行以下命令。
+
+```sh
+git whatelse                           # 对比 HEAD，合并查看暂存和未暂存的改动
+git whatelse --staged                  # 只查暂存区，提示已改但尚未暂存的关联文件
+git whatelse --base origin/main        # 检查分叉点到 HEAD 的已提交改动
+git whatelse --files src/billing/tax.py
+git whatelse --staged --format markdown
+git whatelse --format json
+```
+
+默认忽略未跟踪文件。`--files` 接受相对仓库根目录的路径，请用正斜杠。`--base` 只用分叉点及之前的历史，不会把待检查的提交加入训练。程序不改文件、不暂存、不阻止提交。正常检查退出码为 0，参数或 Git 出错时为 2。
+
+## 回测
+
+每个仓库固定一个提交版本，沿第一父提交链获取 1,000 条记录。前 800 条用于初始化，后 200 条依次预测。对于改动 2 到 10 个路径的提交，轮流隐藏每个被修改的已有文件，其余路径作为线索。新增或删除的文件只作线索。同一提交的所有预测完成后，才把它计入历史。
+
+| 固定版本 | 隐藏次数 | 前三名命中 | 只猜最常改的三个文件 | 至少给出一条建议 |
+| --- | ---: | ---: | ---: | ---: |
+| [Flask](https://github.com/pallets/flask/commit/49943b5a94413a530761350f04e896f76e8d620e) | 426 | 206（48.4%） | 101（23.7%） | 385 |
+| [ripgrep](https://github.com/BurntSushi/ripgrep/commit/496a9db8afade4e21334133af92fabff15f7cf4e) | 220 | 72（32.7%） | 34（15.5%） | 179 |
+| [Vite](https://github.com/vitejs/vite/commit/532716776412666f8f05de6c87fd114fe9241bf0) | 398 | 161（40.5%） | 56（14.1%） | 323 |
+| **总计** | **1,044** | **439（42.0%）** | **191（18.3%）** | **887** |
+
+基线与工具使用同一段历史，排除已展示和已知删除的路径。没有建议也计作未命中。同一提交内的多次测试有关联，锁文件、变更日志和自动生成文件也会影响结果。这个数字只能衡量隐藏文件找回率，无法推断真实缺陷检出率。
+
+要核对表格和 15 道盲测题，请准备包含固定提交的本地完整仓库。可只传入其中一个路径。脚本不会更改检出的分支。
+
+```sh
+python benchmark.py --flask ../flask --ripgrep ../ripgrep --vite ../vite
+python whatelse.py -C ../my-project --backtest 200 --format json --examples
+```
+
+## 工具怎么判断
+
+默认查看最近 1,000 条第一父提交历史，合并提交对比第一父提交。忽略根提交、空提交和涉及超过 24 个路径的大改动。重命名按删除和新增处理。
+
+已改文件 A 和候选文件 B 一起修改至少 3 次，且这些次数占 A 改动次数至少 30%，才会进入候选。排序分数为 `共同改动次数 / (A 的改动次数 + 2) × (1 − B 的改动次数 / 有效提交数)`。同一个候选只保留最强的一条关联，默认展示前三名。可用 `--history`、`--min-count`、`--min-share`、`--top` 调节。
+
+新项目、频繁改名和浅克隆会让历史信号变弱。离线使用建议采用完整克隆，旧版 Git 操作部分克隆时可能自行请求缺失的对象。报告中含有文件名和提交号，分享到公开渠道前请检查内容。
+
+## 参与开发
+
+在项目目录运行 `python -m unittest discover -s tests -v`。欢迎提供误报案例，写明命令、脱敏后的文件路径和这次无需联动修改的原因即可。请勿在公开 Issue 中粘贴私有源码和敏感信息。
+
+[MIT 许可证](LICENSE)

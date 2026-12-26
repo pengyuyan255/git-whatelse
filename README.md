@@ -1,0 +1,80 @@
+# git-whatelse
+
+**Your diff shows what changed. What might be missing?**
+
+[简体中文](README.zh-CN.md) · [Play five real commits](#play) · [Check your repo](#quick-start) · [Reproduce the numbers](#backtest)
+
+In [Vite commit 35674719](https://github.com/vitejs/vite/commit/3567471998e3da315675086f44368e266c9c0e33), two files changed. We hid one and asked the preceding history to find it.
+
+```text
+  Changed   packages/vite/src/node/utils.ts
+  Review    packages/vite/src/node/__tests__/utils.spec.ts
+
+  These files changed together in 10 of 30 previous edits to utils.ts.
+  Evidence  dbce0c6715  9913672bee  ef0dc17ada
+```
+
+The test was the first suggestion. [Check an earlier pair](https://github.com/vitejs/vite/commit/dbce0c6715f26ae602ebf983f87f153a3a8a6e60) or [see a miss](https://github.com/vitejs/vite/commit/2decae3422bfbb6357e3cc95ec8ee9c97f29e7f0) where the top suggestion was a test but the actual companion was another source file.
+
+## Quick start
+
+Python 3.9+ and Git 2.31+. The checker is [one Python file](whatelse.py) with no third-party runtime dependencies. It runs locally without an API key, model, server, or telemetry.
+
+```sh
+git clone https://github.com/pengyuyan255/git-whatelse.git
+cd git-whatelse
+python whatelse.py --demo
+python whatelse.py -C /path/to/your/repo --backtest 200
+```
+
+Use `python3` if needed. The demo uses synthetic data. For a shorter history try `--backtest 20`. To run as a Git subcommand, install from the cloned folder with `pipx install .` or `python -m pip install .` in a virtual environment. Ensure the environment's scripts directory is on PATH.
+
+```sh
+git whatelse                            # tracked changes against HEAD
+git whatelse --staged                   # index only, including hints for unstaged work
+git whatelse --base origin/main         # committed branch diff from its merge base
+git whatelse --files src/billing/tax.py # query a path without editing anything
+git whatelse --staged --format markdown # review checklist
+git whatelse --format json              # structured evidence for tools
+```
+
+Run the checker in the repository you want to review. Use repo-root-relative paths with forward slashes for `--files`. Untracked files are outside the default comparison. With `--base`, history stops at the merge base and local uncommitted edits are excluded.
+
+## Backtest
+
+We took 1,000 first-parent commits per repository at the revisions below, trained on the first 800 and replayed the last 200. For each commit touching 2–10 paths, we hid each modified file in turn. Added or deleted files can be clues but are never hidden. Predictions only use earlier commits. We learn the entire commit after all its cases are scored.
+
+| Snapshot | Hidden files | Found in top 3 | Most frequent 3 | Got any suggestion |
+| --- | ---: | ---: | ---: | ---: |
+| [Flask](https://github.com/pallets/flask/commit/49943b5a94413a530761350f04e896f76e8d620e) | 426 | 206 (48.4%) | 101 (23.7%) | 385 |
+| [ripgrep](https://github.com/BurntSushi/ripgrep/commit/496a9db8afade4e21334133af92fabff15f7cf4e) | 220 | 72 (32.7%) | 34 (15.5%) | 179 |
+| [Vite](https://github.com/vitejs/vite/commit/532716776412666f8f05de6c87fd114fe9241bf0) | 398 | 161 (40.5%) | 56 (14.1%) | 323 |
+| **Total** | **1,044** | **439 (42.0%)** | **191 (18.3%)** | **887** |
+
+The baseline picks the three most frequently changed paths in the same earlier history, excluding visible and known deleted paths. Silence counts as a miss. Multiple trials from one commit are correlated. Lockfiles, release notes and generated files can be easy wins. This experiment measures hidden-path recovery. It cannot tell you how often a real PR has a bug, or how many suggestions will be useful.
+
+To verify all three results and all 15 quiz answers, use full local clones with the pinned commits available. No checkout changes are needed.
+
+```sh
+python benchmark.py --flask ../flask --ripgrep ../ripgrep --vite ../vite
+python whatelse.py -C ../my-project --backtest 200 --format json --examples
+```
+
+## How it chooses
+
+1. Walk first-parent history, comparing merges to their first parent. Skip root commits, empty changes and changes touching more than 24 paths when counting pairs. Treat renames as delete plus add.
+2. For each changed path A, consider unchanged paths B seen with it at least three times and in at least 30% of A's edits. For staged checks, a suggested path with unstaged changes gets a flag.
+3. Rank by `joint / (edits_A + 2) × (1 − edits_B / analyzed_commits)`. Keep the strongest link to each candidate and return up to three. The displayed fraction is historical frequency. The ranking score is a heuristic.
+4. Inspect a cited commit with `git show --stat <id>` and decide whether the companion belongs in this change. The checker never stages edits or blocks a commit. Successful checks exit 0, usage and Git errors exit 2.
+
+Tune `--history`, `--min-count`, `--min-share` and `--top`. New repos, rewritten history, paths that moved recently, shallow clones and bulk migrations can make evidence sparse. Use a full local clone for offline checks. Git itself may fetch missing objects in a partial clone on older versions. Reports contain paths and commit IDs, so review them before sharing.
+
+## Play
+
+[Download the standalone challenge](https://github.com/pengyuyan255/git-whatelse/raw/refs/heads/main/docs/index.html) and open it locally, or open `docs/index.html` from the clone. If your browser displays source, save the page as HTML. Three sets of five real commits, in English and Chinese. You pick from three options while the tool gets a single guess from repository history. The handpicked game is separate from the full benchmark.
+
+## Contributing
+
+Run `python -m unittest discover -s tests -v`. The most useful reports include an anonymized pair of paths, the command and a counterexample where the suggestion was misleading. Please leave private code and confidential paths out of public issues.
+
+[MIT](LICENSE)

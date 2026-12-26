@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>What else changed? · git-whatelse</title>
+<style>
+:root{--ink:#132927;--muted:#566863;--paper:#f6f6ef;--line:#d9ded5;--green:#b6f778;--deep:#176045;--red:#993e24;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,"Microsoft YaHei",sans-serif}
+header,main,footer{width:min(100% - 52px,1040px);margin:auto}
+header,nav,.brand,.row,footer,.track{display:flex;align-items:center}
+header,footer,.row{justify-content:space-between;gap:14px}
+header{height:82px;border-bottom:1px solid var(--line)}
+.brand{font:bold 20px var(--mono);letter-spacing:-1px;gap:11px}
+a,button{color:inherit;cursor:pointer;text-underline-offset:4px}
+a:hover{color:var(--deep)}
+button{font:inherit;border:0;background:none;padding:0}
+button:focus-visible,a:focus-visible{outline:3px solid #308ed8;outline-offset:4px}
+nav{gap:22px;font-size:14px;font-weight:600}
+#language{padding:4px 10px;border:1px solid #b9c7be;border-radius:6px}
+main{padding:62px 0 55px}
+.eyebrow,#repo,.tag,.round{font:700 12px/1.6 var(--mono);letter-spacing:1px;text-transform:uppercase}
+.eyebrow{color:var(--deep);display:flex;gap:10px;align-items:center}
+.eyebrow:before{content:"";width:23px;height:3px;background:var(--deep)}
+h1{font-weight:780;font-size:clamp(38px,5.4vw,68px);letter-spacing:-.06em;line-height:1.14;margin:12px 0 14px}
+:lang(zh) h1{letter-spacing:-.035em;font-size:clamp(33px,5.05vw,60px);line-height:1.3}
+p{margin:0;color:var(--muted)}
+#intro{font-size:17px;max-width:780px}
+.board{display:grid;grid-template-columns:minmax(0,1fr) 274px;gap:24px;margin-top:38px;align-items:start}
+article{min-width:0;background:white;border:1px solid var(--line);border-radius:17px;overflow:hidden;box-shadow:0 6px 14px #152e2406}
+.patch{padding:23px 28px 27px;background:var(--ink);color:white}
+#repo{font-size:14px;letter-spacing:0;text-transform:none;color:var(--green)}
+#sha{font:13px var(--mono);color:#c0d6cd}
+.diff{display:flex;gap:13px;align-items:baseline;margin:23px 0 0;font:15px/1.5 var(--mono)}
+.diff+.diff{margin-top:9px}
+.diff b{color:#eec46f}
+.diff:last-child b{color:var(--green)}
+code{font:inherit;font-family:var(--mono);overflow-wrap:anywhere}
+#hiddenFile{color:#c4d9cc}
+#body{padding:24px 28px 28px}
+.tag{color:var(--muted);margin:0 0 15px}
+.choice{display:flex;align-items:center;width:100%;text-align:left;padding:13px 15px;gap:15px;border:1px solid var(--line);border-radius:9px;background:#fff;min-height:59px;font-size:14px}
+.choice+.choice{margin-top:9px}
+.choice>span{flex:none;background:#f0f3ef;border-radius:5px;width:29px;height:29px;text-align:center;font:700 14px/29px var(--mono)}
+.choice:hover:enabled{border-color:var(--deep);background:#f7fff2}
+.choice:disabled{cursor:default;opacity:1}
+.choice.right{border-color:#4f995c;background:#eefce8}
+.right>span{background:var(--green)}
+.choice.wrong{border-color:#eb9877;background:#fff5ec}
+.wrong>span{background:#fed1bf}
+aside{padding:25px 24px;border:1px solid #d1dbd1;border-radius:17px;background:#eaeee6}
+.round{color:#465c54}
+.track{gap:6px;margin:15px 0 26px}
+.track span{height:6px;background:#cdd7cd;flex:1;border-radius:3px}
+.track .current{background:#74897f}
+.track .win{background:#2d8154}
+.track .loss{background:#db704a}
+.player{font:600 15px var(--mono);padding:10px 0}
+.player strong{font-size:28px;letter-spacing:-2px}
+#rules{font-size:14px;margin-top:20px;padding-top:20px;border-top:1px solid #cdd8cd}
+#reply{margin-top:21px}
+#reply h2{font-size:20px;margin:0 0 7px}
+#reply p{font-size:15px;overflow-wrap:anywhere}
+#reply .row{margin-top:20px;flex-wrap:wrap}
+#proof{font:14px var(--mono);color:var(--deep)}
+.primary{display:inline-block;font-size:15px;font-weight:700;padding:12px 20px;border-radius:8px;background:var(--green);color:var(--ink);text-decoration:none}
+.primary:hover{filter:brightness(.93)}
+#summary{padding:32px}
+#score{font:bold clamp(48px,7vw,84px)/1.1 var(--mono);letter-spacing:-.08em;margin:15px 0}
+#summary .row{margin-top:28px;flex-wrap:wrap}
+#share{font-weight:600;text-decoration:underline;text-underline-offset:4px}
+#fallback{width:100%;height:6em;margin-top:16px}
+footer{border-top:1px solid var(--line);padding:24px 0 36px;color:var(--muted);font-size:13px;align-items:baseline}
+footer a{white-space:nowrap}
+[hidden]{display:none!important}
+@media(max-width:780px){
+header,main,footer{width:calc(100% - 32px)}
+header{height:67px}.brand{font-size:16px;gap:7px}nav{gap:12px;font-size:13px}
+main{padding:35px 0 29px}#intro{font-size:15px}
+.board{grid-template-columns:minmax(0,1fr);margin-top:24px;gap:14px}
+aside{grid-row:1;display:flex;gap:12px;padding:13px 15px;align-items:center;flex-wrap:wrap;border-radius:12px}
+#progress{flex:1}.track{margin:6px 0 0;gap:3px}.round{font-size:11px;letter-spacing:0}
+.player{font-size:12px;gap:6px;padding:0}.player strong{font-size:20px}
+#rules{display:none}#body,.patch,#summary{padding:18px}
+.diff{font-size:13px;margin-top:16px}.choice{padding:11px;gap:10px;font-size:13px}
+footer{flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+<header>
+<div class="brand"><svg width="33" height="33" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#132927"/><path d="M10 9v18m0-6c0-7 15 1 15-10" fill="none" stroke="#b6f778" stroke-width="2.5"/><g fill="#b6f778"><circle cx="10" cy="9" r="3.5"/><circle cx="10" cy="27" r="3.5"/><circle cx="25" cy="9" r="3.5"/></g></svg>git-whatelse</div>
+<nav><button id="language"></button><a href="https://github.com/pengyuyan255/git-whatelse" target="_blank" rel="noopener">GitHub ↗</a></nav>
+</header>
+<main>
+<div class="eyebrow" id="kicker"></div>
+<h1 id="headline"></h1>
+<p id="intro"></p>
+<div class="board">
+<article>
+<div id="question">
+<div class="patch">
+<div class="row"><span id="repo"></span><span id="sha"></span></div>
+<div class="diff"><b>M</b><code id="source"></code></div>
+<div class="diff"><b>?</b><code id="hiddenFile"></code></div>
+</div>
+<div id="body">
+<h2 class="tag" id="prompt"></h2>
+<div id="choices"></div>
+<div id="reply" hidden aria-live="polite">
+<h2 id="result"></h2>
+<p id="reason"></p>
+<div class="row"><a href="#" id="proof" target="_blank" rel="noopener"></a><button class="primary" id="next"></button></div>
+</div>
+</div>
+</div>
+<div id="summary" hidden aria-live="polite">
+<div class="tag" id="outcome"></div><div id="score"></div><p id="detail"></p>
+<div class="row"><button class="primary" id="again"></button><button id="share"></button></div>
+<textarea readonly hidden id="fallback" aria-label="Score"></textarea>
+</div>
+</article>
+<aside>
+<div id="progress"><div class="round" id="round"></div><div class="track" id="track"></div></div>
+<div class="row player"><span id="you"></span><strong id="human">0</strong></div>
+<div class="row player"><span>git-whatelse</span><strong id="bot">0</strong></div>
+<p id="rules"></p>
+</aside>
+</div>
+</main>
+<footer><span id="note"></span><a id="method" href="https://github.com/pengyuyan255/git-whatelse#backtest" target="_blank" rel="noopener"></a></footer>
+<script id="cases" type="application/json">[["vitejs/vite","3567471998e3da315675086f44368e266c9c0e33","packages/vite/src/node/utils.ts","packages/vite/src/node/__tests__/utils.spec.ts","packages/vite/src/node/config.ts","packages/vite/src/node/server/index.ts","packages/vite/src/node/__tests__/utils.spec.ts",10,30],["pallets/flask","70f906c51ce49c485f1d355703e9cc3386b1cc2b","src/flask/sessions.py","tests/test_basic.py","CHANGES.rst","tests/test_helpers.py","CHANGES.rst",11,12],["BurntSushi/ripgrep","48a6ad93f152dc848f1883ceb3bf2c7baab6738c",".github/workflows/ci.yml",".github/workflows/release.yml","Cargo.toml","README.md",".github/workflows/release.yml",13,30],["vitejs/vite","2decae3422bfbb6357e3cc95ec8ee9c97f29e7f0","packages/vite/src/node/optimizer/scan.ts","packages/vite/src/node/ssr/fetchModule.ts","packages/vite/src/node/__tests__/scan.spec.ts","packages/vite/src/node/plugins/importAnalysis.ts","packages/vite/src/node/__tests__/scan.spec.ts",7,9],["pallets/flask","4d6ae8273a54e3407ab5046fc0856a9d40097e74","requirements/docs.in","requirements/docs.txt","docs/conf.py","pyproject.toml","requirements/docs.txt",7,7],["BurntSushi/ripgrep","3860ead1e5b8ea614ef417b28f8e0ab869ab91f4","tests/json.rs","crates/printer/src/json.rs","tests/util.rs","crates/printer/src/lib.rs","CHANGELOG.md",3,4],["vitejs/vite","a19c5779496c953a14c2631333ce6342c65323c2","packages/vite/src/node/server/pluginContainer.ts","packages/vite/src/node/server/__tests__/pluginContainer.spec.ts","packages/vite/src/node/plugins/index.ts","packages/vite/src/node/server/index.ts","packages/vite/src/node/server/__tests__/pluginContainer.spec.ts",4,10],["pallets/flask","7bfbcfab8725a5e469acf2b84f6061d6afb2f649",".github/workflows/tests.yaml","tox.ini",".github/workflows/publish.yaml","pyproject.toml","tox.ini",10,31],["BurntSushi/ripgrep","8447171eac5e0ee52078918d0e367a2686bb0a74","crates/core/flags/defs.rs","GUIDE.md","tests/feature.rs","README.md","CHANGELOG.md",16,33],["pallets/flask","d3b78fd18a8d9e224cb9ef58a23cec9b1ffc9ce9","docs/tutorial/factory.rst","examples/tutorial/flaskr/__init__.py","src/flask/app.py","docs/tutorial/layout.rst","docs/cli.rst",9,10],["BurntSushi/ripgrep","b466c0b8e53b2f59ca80e611f62f7d5a91a8be5d","crates/ignore/src/gitignore.rs","tests/regression.rs","crates/ignore/src/walk.rs","tests/feature.rs","tests/regression.rs",6,19],["vitejs/vite","2431bec4189b3d5fa62db7aad32158d1d6e9484f","packages/vite/client.d.ts","docs/guide/features.md","packages/vite/package.json","packages/vite/src/client/client.ts",null,null,null],["pallets/flask","976459f7cb35c8c3abc3a6e6a2728d76d1a0a5f2","uv.lock","pyproject.toml","CHANGES.rst","requirements/docs.in",".github/workflows/tests.yaml",6,7],["BurntSushi/ripgrep","109c400704e514fdc5cd951011b7354f3ef528a1","crates/globset/src/lib.rs","crates/globset/src/glob.rs","crates/globset/Cargo.toml","crates/ignore/src/gitignore.rs","crates/globset/src/glob.rs",10,29],["vitejs/vite","c3b829a00a81dae5e3bdaf76ac55692b25c22492","packages/vite/package.json","pnpm-lock.yaml","packages/vite/CHANGELOG.md","package.json","pnpm-lock.yaml",75,125]]</script>
+<script>
+'use strict';
+const bank = JSON.parse(document.getElementById('cases').textContent);
+const $ = id => document.getElementById(id);
+const put = (id, value) => { $(id).textContent = value };
+let zh = /^zh/i.test(navigator.language);
+const t = (en,cn) => zh ? cn : en;
+let pack=0, index=0, choice=null, results=[], points=0, options=[];
+const n=5;
+const current = () => bank[pack*n+index];
+
+function startRound(){
+  choice=null;
+  options=current().slice(3,6);
+  for(let i=options.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [options[i], options[j]]=[options[j], options[i]];
+  }
+  draw();
+}
+function answer(path){
+  if(choice!==null || index===n) return;
+  choice=path;
+  const item=current();
+  results.push(path===item[3]);
+  points+=Number(item[6]===item[3]);
+  draw();
+  $('next').focus({preventScroll:true});
+}
+function draw(){
+  document.documentElement.lang=zh?'zh-CN':'en';
+  document.title=t('What else changed?','还改了哪个文件？')+' · git-whatelse';
+  put('language',t('中文','EN'));
+  put('kicker',t('The missing file challenge','代码审查挑战'));
+  put('headline',t('What else changed?','还改了哪个文件？'));
+  put('intro',t('Two files changed in a real commit. We hid one. Can you guess it from the other?','一次真实提交改了两个文件。藏起其中一个，你能根据另一个猜出它吗？'));
+  put('note',t('15 handpicked commits · You get three choices. The tool ranks the whole repo.','精选 15 次提交。你从三个选项中挑选，工具在整个仓库中查找。'));
+  put('method',t('See the full backtest ↗','查看完整回测 ↗'));
+  put('rules',t('One point per correct guess. The tool gets one pick using earlier commits. A pass scores zero.','每猜对一次得 1 分。工具只能用更早的提交，每次只取第一名，弃答得 0 分。'));
+  put('you',t('You','你'));
+  put('human',results.filter(Boolean).length);
+  put('bot',points);
+  put('round',t('Round ','第 ')+Math.min(n,index+1)+' / '+n+t('',' 题'));
+  $('track').replaceChildren();
+  for(let i=0;i<n;i++){
+    const bar=document.createElement('span');
+    bar.className=i<results.length?(results[i]?'win':'loss'):(i===index?'current':'');
+    $('track').append(bar);
+  }
+  $('question').hidden=index===n;
+  $('summary').hidden=index!==n;
+  if(index===n){
+    const h=results.filter(Boolean).length;
+    put('outcome',t('Final score · You vs git-whatelse','最终比分 · 你和 git-whatelse'));
+    put('score',h+' – '+points);
+    put('detail',t('You found '+h+' of 5 hidden files. The tool found '+points+'. Try the other sets, then run a backtest in your own repo.','你猜中了 '+h+' 个文件，工具猜中了 '+points+' 个。还可以换一组，或者用自己的仓库做回测。'));
+    put('again',t('Play the next set →','换一组 →'));
+    put('share',t('Copy score','复制战绩'));
+    $('fallback').hidden=true;
+    return;
+  }
+  const [repo,sha,src,hidden,,,guess,both,all]=current();
+  put('repo',repo);
+  put('sha',sha.slice(0,8));
+  put('source',src);
+  put('hiddenFile',choice===null?t('Hidden file','隐藏文件'):hidden);
+  put('prompt',choice===null?t('Pick the missing file','选出被隐藏的文件'):t('Your answer','你的选择'));
+  $('choices').replaceChildren();
+  options.forEach((path,i)=>{
+    const b=document.createElement('button');
+    b.className='choice';
+    const key=document.createElement('span'),label=document.createElement('code');
+    key.textContent='ABC'[i];
+    label.textContent=path;
+    if(choice!==null){
+      b.disabled=true;
+      if(path===hidden){ b.classList.add('right');key.textContent='✓' }
+      else if(path===choice){ b.classList.add('wrong');key.textContent='×' }
+      if(path===choice)b.setAttribute('aria-current','true');
+    }
+    b.append(key,label);
+    b.onclick=()=>answer(path);
+    $('choices').append(b);
+  });
+  $('reply').hidden=choice===null;
+  if(choice!==null){
+    put('result',choice===hidden?t('You got it.','你猜对了。'):t('Not this time.','这次没猜中。'));
+    put('reason',guess?t('The tool picked '+guess+'. The two paths changed together in '+both+' of '+all+' earlier changes to the visible file.','工具首选 '+guess+'。已知文件过去改动了 '+all+' 次，其中 '+both+' 次也改了工具推荐的文件。'):t('The tool passed. No pair met the thresholds.','工具弃答了，没有文件达到推荐门槛。'));
+    put('proof',t('View commit ↗','核对原始提交 ↗'));
+    $('proof').href='https://github.com/'+repo+'/commit/'+sha;
+    put('next',index===n-1?t('See score →','查看比分 →'):t('Next commit →','下一题 →'));
+  }
+}
+$('next').onclick=()=>{
+  if(choice===null || index>=n) return;
+  index++;
+  if(index<n){startRound();$('choices').firstChild.focus({preventScroll:true})}
+  else{draw();$('again').focus({preventScroll:true})}
+};
+$('again').onclick=()=>{
+  pack=(pack+1)%(bank.length/n);
+  index=points=0; results=[]; startRound();
+};
+$('language').onclick=()=>{zh=!zh;draw()};
+$('share').onclick=async()=>{
+  const message=t('Find the missing file · My score ','猜漏改文件 · 我的成绩 ')+results.filter(Boolean).length+'/5 · git-whatelse '+points+'/5\nhttps://github.com/pengyuyan255/git-whatelse';
+  try{await navigator.clipboard.writeText(message);put('share',t('Copied!','已复制'))}
+  catch{ $('fallback').value=message;$('fallback').hidden=false;$('fallback').select() }
+};
+startRound();
+</script>
+</body>
+</html>
