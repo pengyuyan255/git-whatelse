@@ -1,0 +1,22 @@
+name: Test and review
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Test Git behavior and scoring
+        run: python3 -m unittest discover -s tests -v
+      - name: Exercise the action on this change
+        uses: ./
+        with:
+          base: ${{ github.event.pull_request.base.sha || 'HEAD^' }}
