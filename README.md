@@ -1,8 +1,8 @@
 # git-whatelse
 
-**Your diff shows what changed. What might be missing?**
+**Find tests, docs and configs your diff might be missing.** Run locally before a commit, ask your coding agent, or get a checklist on each pull request.
 
-[简体中文](README.zh-CN.md) · [Play five real commits](#play) · [Check your repo](#quick-start) · [Reproduce the numbers](#backtest)
+[**Play five real commits →**](https://pengyuyan255.github.io/git-whatelse/) · [Install](#quick-start) · [Codex & Claude Code](#coding-agents) · [GitHub Actions](#pull-requests) · [Benchmarks](#backtest) · [简体中文](README.zh-CN.md)
 
 In [Vite commit 35674719](https://github.com/vitejs/vite/commit/3567471998e3da315675086f44368e266c9c0e33), two files changed. We hid one and asked the preceding history to find it.
 
@@ -20,6 +20,16 @@ The test was the first suggestion. [Check an earlier pair](https://github.com/vi
 
 Python 3.9+ and Git 2.31+. The checker is [one Python file](whatelse.py) with no third-party runtime dependencies. It runs locally without an API key, model, server, or telemetry.
 
+In an active virtual environment, install the [published wheel](https://github.com/pengyuyan255/git-whatelse/releases/tag/v0.1.0) and try a staged diff.
+
+```sh
+python -m pip install https://github.com/pengyuyan255/git-whatelse/releases/download/v0.1.0/git_whatelse-0.1.0-py3-none-any.whl
+git whatelse --demo
+git whatelse --staged
+```
+
+Or run the source without installing anything.
+
 ```sh
 git clone https://github.com/pengyuyan255/git-whatelse.git
 cd git-whatelse
@@ -27,7 +37,7 @@ python whatelse.py --demo
 python whatelse.py -C /path/to/your/repo --backtest 200
 ```
 
-Use `python3` if needed. The demo uses synthetic data. For a shorter history try `--backtest 20`. To run as a Git subcommand, install from the cloned folder with `pipx install .` or `python -m pip install .` in a virtual environment. Ensure the environment's scripts directory is on PATH.
+Use `python3` if needed. The demo uses synthetic data. For a shorter history try `--backtest 20`. With the CLI installed and on PATH, use the following commands inside the project being reviewed.
 
 ```sh
 git whatelse                            # tracked changes against HEAD
@@ -39,6 +49,23 @@ git whatelse --format json              # structured evidence for tools
 ```
 
 Run the checker in the repository you want to review. Use repo-root-relative paths with forward slashes for `--files`. Untracked files are outside the default comparison. With `--base`, history stops at the merge base and local uncommitted edits are excluded.
+
+## Coding agents
+
+With the CLI on your agent's PATH, copy the [git-whatelse skill folder](skills/git-whatelse) into the repository you want to review. Choose the directory for your tool.
+
+| Tool | File after copying | Try this request |
+| --- | --- | --- |
+| [Codex](https://developers.openai.com/codex/skills/) | `.agents/skills/git-whatelse/SKILL.md` | `$git-whatelse Check my staged diff for missed tests.` |
+| [Claude Code](https://code.claude.com/docs/en/skills) | `.claude/skills/git-whatelse/SKILL.md` | `/git-whatelse Review this branch against origin/main.` |
+
+The skill asks the agent to inspect each suggestion and report evidence before proposing edits. Review the output before sending it to any model. The CLI works offline, but an agent may send paths and commit IDs to its provider.
+
+## Pull requests
+
+Copy [examples/whatelse.yml](examples/whatelse.yml) to `.github/workflows/whatelse.yml` in your project. It requests read-only repository contents and writes a checklist to the [job summary](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-commands#adding-a-job-summary). Suggestions leave the check green. Setup errors fail the step.
+
+The example pins the [action](action.yml) by commit. It uses a full checkout to compare the [PR merge result](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#pull_request) against its base. Set `top` to change the number of suggestions or `history` to change the lookback. Outside a PR, supply a `base` ref or commit.
 
 ## Backtest
 
@@ -71,7 +98,7 @@ Tune `--history`, `--min-count`, `--min-share` and `--top`. New repos, rewritten
 
 ## Play
 
-[Download the standalone challenge](https://github.com/pengyuyan255/git-whatelse/raw/refs/heads/main/docs/index.html) and open it locally, or open `docs/index.html` from the clone. If your browser displays source, save the page as HTML. Three sets of five real commits, in English and Chinese. You pick from three options while the tool gets a single guess from repository history. The handpicked game is separate from the full benchmark.
+[Play in your browser](https://pengyuyan255.github.io/git-whatelse/) or [download the offline edition](https://github.com/pengyuyan255/git-whatelse/releases/download/v0.1.0/index.html). Three sets of five real commits, in English and Chinese. You pick from three options while the tool gets a single guess from repository history. The handpicked game is separate from the full benchmark.
 
 ## Contributing
 

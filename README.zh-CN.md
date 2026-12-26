@@ -2,7 +2,7 @@
 
 **提交前，看看还有哪个文件可能漏改了。**
 
-[English](README.md) · [离线盲测](docs/index.html) · [复现回测](#回测)
+[**在线猜五题 →**](https://pengyuyan255.github.io/git-whatelse/?lang=zh) · [安装](#快速开始) · [Codex 和 Claude Code](#编程助手) · [PR 自动检查](#pr-自动检查) · [复现回测](#回测) · [English](README.md)
 
 [Vite 的这次提交](https://github.com/vitejs/vite/commit/3567471998e3da315675086f44368e266c9c0e33)改了两个文件。我们藏起其中一个，只让工具看当时已有的历史。
 
@@ -20,6 +20,16 @@ utils.ts 之前改过 30 次，其中 10 次也改了这个测试文件。
 
 需要 Python 3.9+ 和 Git 2.31+。[核心程序](whatelse.py)只有一个文件，运行时只依赖 Python 标准库和 Git，无需模型、API 密钥或后台服务。
 
+在已激活的虚拟环境中安装[正式版](https://github.com/pengyuyan255/git-whatelse/releases/tag/v0.1.0)，然后在自己的仓库里检查暂存区。
+
+```sh
+python -m pip install https://github.com/pengyuyan255/git-whatelse/releases/download/v0.1.0/git_whatelse-0.1.0-py3-none-any.whl
+git whatelse --demo
+git whatelse --staged
+```
+
+也可以直接运行源码，跳过安装。
+
 ```sh
 git clone https://github.com/pengyuyan255/git-whatelse.git
 cd git-whatelse
@@ -29,7 +39,7 @@ python whatelse.py -C /你的仓库路径 --backtest 200
 
 演示命令使用虚构数据。历史少于 201 次提交时，可以改成 `--backtest 20`。系统上只有 `python3` 时，用它替换 `python`。打开仓库中的 `docs/index.html` 就能体验三组共 15 道中英双语盲测题，每题都能核对原始提交。
 
-如果想用 Git 子命令，在工具目录运行 `pipx install .`，或在虚拟环境里运行 `python -m pip install .`。确认安装目录中的脚本能通过 PATH 找到，再到想检查的仓库执行以下命令。
+安装后，确认脚本可以通过 PATH 找到，再到想检查的仓库执行以下命令。
 
 ```sh
 git whatelse                           # 对比 HEAD，合并查看暂存和未暂存的改动
@@ -41,6 +51,23 @@ git whatelse --format json
 ```
 
 默认忽略未跟踪文件。`--files` 接受相对仓库根目录的路径，请用正斜杠。`--base` 只用分叉点及之前的历史，不会把待检查的提交加入训练。程序不改文件、不暂存、不阻止提交。正常检查退出码为 0，参数或 Git 出错时为 2。
+
+## 编程助手
+
+确认助手运行的环境可以执行 `git whatelse --version`。把[技能目录](skills/git-whatelse)复制到待审查的项目中，按所用工具选择位置。
+
+| 工具 | 复制后的文件位置 | 示例请求 |
+| --- | --- | --- |
+| [Codex](https://developers.openai.com/codex/skills/) | `.agents/skills/git-whatelse/SKILL.md` | `$git-whatelse 检查暂存区有没有漏改的测试。` |
+| [Claude Code](https://code.claude.com/docs/en/skills) | `.claude/skills/git-whatelse/SKILL.md` | `/git-whatelse 对比 origin/main，检查这个分支。` |
+
+技能会引导助手核实每条关联，区分已经动过但未暂存的文件，给出修改理由和历史证据。命令行程序在本地运行，编程助手可能将文件路径和提交号传给模型服务商，涉及私有仓库时请先核对数据范围。
+
+## PR 自动检查
+
+把 [examples/whatelse.yml](examples/whatelse.yml) 复制到目标仓库的 `.github/workflows/whatelse.yml`。示例使用只读仓库权限，在 [GitHub Actions 任务摘要](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-commands#adding-a-job-summary) 中生成清单。发现候选文件不会让检查失败，配置错误会报错。
+
+示例固定了 [Action](action.yml) 的提交版本，使用完整历史，对比 [PR 试合并结果](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#pull_request) 和目标分支。可用 `top` 设置推荐文件数量，用 `history` 设置历史窗口。在 PR 之外运行时，需要给出 `base` 分支或提交号。
 
 ## 回测
 

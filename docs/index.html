@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
+<meta name="description" content="Can you spot the missing file in five real commits? Play against git-whatelse using examples from Vite, Flask and ripgrep.">
+<meta property="og:title" content="What else changed? · git-whatelse">
+<meta property="og:description" content="Two files changed. We hid one. Can you beat Git history?">
 <title>What else changed? · git-whatelse</title>
 <style>
 :root{--ink:#132927;--muted:#566863;--paper:#f6f6ef;--line:#d9ded5;--green:#b6f778;--deep:#176045;--red:#993e24;--mono:ui-monospace,Consolas,monospace}
@@ -72,6 +75,14 @@ aside{padding:25px 24px;border:1px solid #d1dbd1;border-radius:17px;background:#
 #summary .row{margin-top:28px;flex-wrap:wrap}
 #share{font-weight:600;text-decoration:underline;text-underline-offset:4px}
 #fallback{width:100%;height:6em;margin-top:16px}
+#try{display:block;margin-top:26px;padding-top:18px;border-top:1px solid var(--line);color:var(--deep);font-weight:600}
+#set{color:var(--muted);font:13px var(--mono)}
+#sets{margin-top:20px;border-top:1px solid #cdd8cd;padding-top:15px}
+#pick{display:flex;gap:7px;margin-top:9px}
+#pick button{min-width:38px;font:600 14px var(--mono);padding:6px 10px;border-radius:6px;background:#fff;border:1px solid var(--line)}
+#pick [aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+#pick button:enabled:hover{border-color:var(--deep)}
+#pick button:disabled{opacity:1;cursor:default}
 footer{border-top:1px solid var(--line);padding:24px 0 36px;color:var(--muted);font-size:13px;align-items:baseline}
 footer a{white-space:nowrap}
 [hidden]{display:none!important}
@@ -84,6 +95,8 @@ aside{grid-row:1;display:flex;gap:12px;padding:13px 15px;align-items:center;flex
 #progress{flex:1}.track{margin:6px 0 0;gap:3px}.round{font-size:11px;letter-spacing:0}
 .player{font-size:12px;gap:6px;padding:0}.player strong{font-size:20px}
 #rules{display:none}#body,.patch,#summary{padding:18px}
+#sets{width:100%;display:flex;align-items:center;justify-content:space-between;margin:0;padding-top:10px}
+#pick{margin:0}#pick button{min-width:36px}
 .diff{font-size:13px;margin-top:16px}.choice{padding:11px;gap:10px;font-size:13px}
 footer{flex-wrap:wrap}
 }
@@ -120,6 +133,7 @@ footer{flex-wrap:wrap}
 <div class="tag" id="outcome"></div><div id="score"></div><p id="detail"></p>
 <div class="row"><button class="primary" id="again"></button><button id="share"></button></div>
 <textarea readonly hidden id="fallback" aria-label="Score"></textarea>
+<a id="try" href="https://github.com/pengyuyan255/git-whatelse#quick-start" target="_blank" rel="noopener"></a>
 </div>
 </article>
 <aside>
@@ -127,6 +141,7 @@ footer{flex-wrap:wrap}
 <div class="row player"><span id="you"></span><strong id="human">0</strong></div>
 <div class="row player"><span>git-whatelse</span><strong id="bot">0</strong></div>
 <p id="rules"></p>
+<div id="sets"><span id="set"></span><div role="group" aria-labelledby="set" id="pick"></div></div>
 </aside>
 </div>
 </main>
@@ -137,11 +152,33 @@ footer{flex-wrap:wrap}
 const bank = JSON.parse(document.getElementById('cases').textContent);
 const $ = id => document.getElementById(id);
 const put = (id, value) => { $(id).textContent = value };
-let zh = /^zh/i.test(navigator.language);
+const params=new URLSearchParams(location.search);
+let zh = params.has('lang') ? params.get('lang')==='zh' : /^zh/i.test(navigator.language);
 const t = (en,cn) => zh ? cn : en;
 let pack=0, index=0, choice=null, results=[], points=0, options=[];
 const n=5;
+const packCount=bank.length/n;
+const requested=Number(params.get('set'));
+if(Number.isInteger(requested)&&requested>=1&&requested<=packCount) pack=requested-1;
 const current = () => bank[pack*n+index];
+const query = () => '?set='+(pack+1)+'&lang='+t('en','zh');
+function syncLink(){
+  if(location.protocol==='https:' || location.protocol==='http:') history.replaceState(null,'',query());
+}
+function switchPack(i){
+  pack=i;
+  index=points=0;
+  results=[];
+  syncLink();
+  startRound();
+  $('choices').firstChild.focus({preventScroll:true});
+}
+for(let i=0;i<packCount;i++){
+  const select=document.createElement('button');
+  select.textContent=String(i+1).padStart(2,'0');
+  select.onclick=()=>switchPack(i);
+  $('pick').append(select);
+}
 
 function startRound(){
   choice=null;
@@ -160,6 +197,7 @@ function answer(path){
   points+=Number(item[6]===item[3]);
   draw();
   $('next').focus({preventScroll:true});
+  $('reply').scrollIntoView({block:'nearest'});
 }
 function draw(){
   document.documentElement.lang=zh?'zh-CN':'en';
@@ -170,6 +208,16 @@ function draw(){
   put('intro',t('Two files changed in a real commit. We hid one. Can you guess it from the other?','一次真实提交改了两个文件。藏起其中一个，你能根据另一个猜出它吗？'));
   put('note',t('15 handpicked commits · You get three choices. The tool ranks the whole repo.','精选 15 次提交。你从三个选项中挑选，工具在整个仓库中查找。'));
   put('method',t('See the full backtest ↗','查看完整回测 ↗'));
+  const project='https://github.com/pengyuyan255/git-whatelse';
+  $('method').href=project+t('#backtest','/blob/main/README.zh-CN.md#回测');
+  put('try',t('Try git-whatelse in your repository ↗','在自己的仓库里试用 git-whatelse ↗'));
+  $('try').href=project+t('#quick-start','/blob/main/README.zh-CN.md#快速开始');
+  put('set',t('Commit set','切换题组'));
+  Array.from($('pick').children).forEach((button,i)=>{
+    button.disabled=i===pack;
+    button.setAttribute('aria-pressed',String(button.disabled));
+    button.setAttribute('aria-label',t('Play set ','开始第 ')+(i+1)+t('',' 组'));
+  });
   put('rules',t('One point per correct guess. The tool gets one pick using earlier commits. A pass scores zero.','每猜对一次得 1 分。工具只能用更早的提交，每次只取第一名，弃答得 0 分。'));
   put('you',t('You','你'));
   put('human',results.filter(Boolean).length);
@@ -189,7 +237,7 @@ function draw(){
     put('score',h+' – '+points);
     put('detail',t('You found '+h+' of 5 hidden files. The tool found '+points+'. Try the other sets, then run a backtest in your own repo.','你猜中了 '+h+' 个文件，工具猜中了 '+points+' 个。还可以换一组，或者用自己的仓库做回测。'));
     put('again',t('Play the next set →','换一组 →'));
-    put('share',t('Copy score','复制战绩'));
+    put('share',t('Copy score & challenge link','复制战绩和同组挑战链接'));
     $('fallback').hidden=true;
     return;
   }
@@ -228,16 +276,13 @@ function draw(){
 $('next').onclick=()=>{
   if(choice===null || index>=n) return;
   index++;
-  if(index<n){startRound();$('choices').firstChild.focus({preventScroll:true})}
+  if(index<n){startRound();$('choices').firstChild.focus({preventScroll:true});$('question').scrollIntoView({block:'nearest'})}
   else{draw();$('again').focus({preventScroll:true})}
 };
-$('again').onclick=()=>{
-  pack=(pack+1)%(bank.length/n);
-  index=points=0; results=[]; startRound();
-};
-$('language').onclick=()=>{zh=!zh;draw()};
+$('again').onclick=()=>switchPack((pack+1)%packCount);
+$('language').onclick=()=>{zh=!zh;syncLink();draw()};
 $('share').onclick=async()=>{
-  const message=t('Find the missing file · My score ','猜漏改文件 · 我的成绩 ')+results.filter(Boolean).length+'/5 · git-whatelse '+points+'/5\nhttps://github.com/pengyuyan255/git-whatelse';
+  const message=t('Find the missing file · My score ','猜漏改文件 · 我的成绩 ')+results.filter(Boolean).length+'/5 · git-whatelse '+points+'/5\nhttps://pengyuyan255.github.io/git-whatelse/'+query();
   try{await navigator.clipboard.writeText(message);put('share',t('Copied!','已复制'))}
   catch{ $('fallback').value=message;$('fallback').hidden=false;$('fallback').select() }
 };
