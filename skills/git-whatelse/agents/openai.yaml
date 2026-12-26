@@ -1,0 +1,3 @@
+interface:
+  display_name: "Git Whatelse"
+  short_description: "Find files a pending change might have missed"

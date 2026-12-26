@@ -1,0 +1,41 @@
+name: Git Whatelse
+description: Suggest companion files from earlier Git history in the workflow summary.
+inputs:
+  base:
+    description: Base commit or ref for the committed diff. Defaults to the pull request base SHA.
+    required: false
+    default: ''
+  top:
+    description: Maximum number of suggestions.
+    required: false
+    default: '3'
+  history:
+    description: Number of first-parent commits to examine.
+    required: false
+    default: '1000'
+runs:
+  using: composite
+  steps:
+    - name: Review companion files
+      shell: bash
+      env:
+        WHATELSE_BASE: ${{ inputs.base || github.event.pull_request.base.sha }}
+        WHATELSE_TOP: ${{ inputs.top }}
+        WHATELSE_HISTORY: ${{ inputs.history }}
+        WHATELSE_HOME: ${{ github.action_path }}
+      run: |
+        set -euo pipefail
+        if [[ -z "$WHATELSE_BASE" ]]; then
+          echo "::error::Supply a base ref when running outside a pull request."
+          exit 2
+        fi
+        if [[ "$(git rev-parse --is-shallow-repository)" == true ]]; then
+          echo "::error::git-whatelse needs history. Set fetch-depth to 0 in actions/checkout."
+          exit 2
+        fi
+        python3 -I -X utf8 "$WHATELSE_HOME/whatelse.py" \
+          --base="$WHATELSE_BASE" --top="$WHATELSE_TOP" \
+          --history="$WHATELSE_HISTORY" --format markdown >> "$GITHUB_STEP_SUMMARY"
+branding:
+  icon: git-branch
+  color: green
