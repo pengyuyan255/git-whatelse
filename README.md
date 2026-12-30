@@ -94,6 +94,8 @@ Tune `--history`, `--min-count`, `--min-share` and `--top`. New repos, rewritten
 
 ## Contributing
 
-Run `python -m unittest discover -s tests -v`. The most useful reports include an anonymized pair of paths, the command and a counterexample where the suggestion was misleading. Please leave private code and confidential paths out of public issues.
+[Share a hit or miss](https://github.com/pengyuyan255/git-whatelse/issues/1). What did you stage, what did the tool suggest, and was it useful? Please use generic file names and leave private code, paths and commit IDs out of public issues.
+
+Run the tests with `python -m unittest discover -s tests -v`.
 
 [MIT](LICENSE)

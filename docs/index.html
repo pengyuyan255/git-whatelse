@@ -80,7 +80,10 @@ aside{padding:25px 24px;border:1px solid #d1dbd1;border-radius:17px;background:#
 #summary .row{margin-top:28px;flex-wrap:wrap}
 #share{font-weight:600;text-decoration:underline;text-underline-offset:4px}
 #fallback{width:100%;height:6em;margin-top:16px}
-#try{display:block;margin-top:26px;padding-top:18px;border-top:1px solid var(--line);color:var(--deep);font-weight:600}
+#project{margin-top:26px;padding-top:18px;border-top:1px solid var(--line);color:var(--deep)}
+#try{font-weight:600}
+#community{display:flex;gap:10px 24px;flex-wrap:wrap;margin-top:15px;font-size:14px}
+#star{font-weight:600}
 #set{color:var(--muted);font:13px var(--mono)}
 #sets{margin-top:20px;border-top:1px solid #cdd8cd;padding-top:15px}
 #pick{display:flex;gap:7px;margin-top:9px}
@@ -138,7 +141,13 @@ footer{flex-wrap:wrap}
 <div class="tag" id="outcome"></div><div id="score"></div><p id="detail"></p>
 <div class="row"><button class="primary" id="again"></button><button id="share"></button></div>
 <textarea readonly hidden id="fallback" aria-label="Score"></textarea>
+<div id="project">
 <a id="try" href="https://github.com/pengyuyan255/git-whatelse#quick-start" target="_blank" rel="noopener"></a>
+<div id="community">
+<a id="star" href="https://github.com/pengyuyan255/git-whatelse" target="_blank" rel="noopener"></a>
+<a id="feedback" href="https://github.com/pengyuyan255/git-whatelse/issues/1" target="_blank" rel="noopener"></a>
+</div>
+</div>
 </div>
 </article>
 <aside>
@@ -243,6 +252,8 @@ function draw(){
     put('detail',t('You found '+h+' of 5 hidden files. The tool found '+points+'. Try the other sets, then run a backtest in your own repo.','你猜中了 '+h+' 个文件，工具猜中了 '+points+' 个。还可以换一组，或者用自己的仓库做回测。'));
     put('again',t('Play the next set →','换一组 →'));
     put('share',t('Copy score & challenge link','复制战绩和同组挑战链接'));
+    put('star',t('☆ Star on GitHub ↗','☆ 去 GitHub 给项目加星 ↗'));
+    put('feedback',t('Share a hit or miss ↗','分享一次命中或误报 ↗'));
     $('fallback').hidden=true;
     return;
   }
@@ -282,7 +293,7 @@ $('next').onclick=()=>{
   if(choice===null || index>=n) return;
   index++;
   if(index<n){startRound();$('choices').firstChild.focus({preventScroll:true});$('question').scrollIntoView({block:'nearest'})}
-  else{draw();$('again').focus({preventScroll:true})}
+  else{draw();$('again').focus({preventScroll:true});$('summary').scrollIntoView({block:'nearest'})}
 };
 $('again').onclick=()=>switchPack((pack+1)%packCount);
 $('language').onclick=()=>{zh=!zh;syncLink();draw()};

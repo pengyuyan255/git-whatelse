@@ -91,6 +91,8 @@ python whatelse.py -C ../my-project --backtest 200 --format json --examples
 
 ## 参与开发
 
-在项目目录运行 `python -m unittest discover -s tests -v`。欢迎提供误报案例，写明命令、脱敏后的文件路径和这次无需联动修改的原因即可。请勿在公开 Issue 中粘贴私有源码和敏感信息。
+欢迎[分享一次命中或误报](https://github.com/pengyuyan255/git-whatelse/issues/1)。你暂存了什么改动？工具建议检查什么？这条建议有用吗？请用泛称代替真实文件名，省略私有路径、源码和提交号。
+
+在项目目录运行 `python -m unittest discover -s tests -v` 即可执行测试。
 
 [MIT 许可证](LICENSE)
