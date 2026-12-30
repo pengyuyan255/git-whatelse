@@ -4,17 +4,9 @@
 
 [**Play five real commits →**](https://pengyuyan255.github.io/git-whatelse/) · [Install](#quick-start) · [Codex & Claude Code](#coding-agents) · [GitHub Actions](#pull-requests) · [Benchmarks](#backtest) · [简体中文](README.zh-CN.md)
 
-In [Vite commit 35674719](https://github.com/vitejs/vite/commit/3567471998e3da315675086f44368e266c9c0e33), two files changed. We hid one and asked the preceding history to find it.
+[![Terminal output on Vite at 53271677. The checker suggests config.spec.ts because it changed in 19 of 43 edits to config.ts.](docs/vite.png)](https://pengyuyan255.github.io/git-whatelse/?lang=en)
 
-```text
-  Changed   packages/vite/src/node/utils.ts
-  Review    packages/vite/src/node/__tests__/utils.spec.ts
-
-  These files changed together in 10 of 30 previous edits to utils.ts.
-  Evidence  dbce0c6715  9913672bee  ef0dc17ada
-```
-
-The test was the first suggestion. [Check an earlier pair](https://github.com/vitejs/vite/commit/dbce0c6715f26ae602ebf983f87f153a3a8a6e60) or [see a miss](https://github.com/vitejs/vite/commit/2decae3422bfbb6357e3cc95ec8ee9c97f29e7f0) where the top suggestion was a test but the actual companion was another source file.
+Can it recover a file we know changed? In [Vite commit 35674719](https://github.com/vitejs/vite/commit/3567471998e3da315675086f44368e266c9c0e33), we showed it `utils.ts` and hid `__tests__/utils.spec.ts`. The test came first. The two paths had changed together in 10 of the previous 30 edits to `utils.ts`. [Check the evidence](https://github.com/vitejs/vite/commit/dbce0c6715f26ae602ebf983f87f153a3a8a6e60) or [see a miss](https://github.com/vitejs/vite/commit/2decae3422bfbb6357e3cc95ec8ee9c97f29e7f0) where another source file changed instead.
 
 ## Quick start
 

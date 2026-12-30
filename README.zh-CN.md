@@ -4,17 +4,9 @@
 
 [**在线猜五题 →**](https://pengyuyan255.github.io/git-whatelse/?lang=zh) · [安装](#快速开始) · [Codex 和 Claude Code](#编程助手) · [PR 自动检查](#pr-自动检查) · [复现回测](#回测) · [English](README.md)
 
-[Vite 的这次提交](https://github.com/vitejs/vite/commit/3567471998e3da315675086f44368e266c9c0e33)改了两个文件。我们藏起其中一个，只让工具看当时已有的历史。
+[![Vite 实测。config.ts 的 43 次历史改动中，有 19 次也修改了 config.spec.ts。](docs/vite.png)](https://pengyuyan255.github.io/git-whatelse/?lang=zh)
 
-```text
-已修改    packages/vite/src/node/utils.ts
-建议检查  packages/vite/src/node/__tests__/utils.spec.ts
-
-utils.ts 之前改过 30 次，其中 10 次也改了这个测试文件。
-相关提交  dbce0c6715  9913672bee  ef0dc17ada
-```
-
-第一条建议就找回了测试文件。工具也会猜错。比如[这次 Vite 改动](https://github.com/vitejs/vite/commit/2decae3422bfbb6357e3cc95ec8ee9c97f29e7f0)里，工具首推测试，实际一起改的是另一个源文件。你可以用 `git show --stat <提交号>` 核对依据。
+换个例子。在 [Vite 的这次提交](https://github.com/vitejs/vite/commit/3567471998e3da315675086f44368e266c9c0e33)里，我们只展示 `utils.ts`，藏起 `__tests__/utils.spec.ts`。工具把这个测试文件排在第一位，因为之前 30 次修改中有 10 次两个文件[一起变动](https://github.com/vitejs/vite/commit/dbce0c6715f26ae602ebf983f87f153a3a8a6e60)。它也会猜错。比如[另一次改动](https://github.com/vitejs/vite/commit/2decae3422bfbb6357e3cc95ec8ee9c97f29e7f0)里，工具首推测试，实际一起改的是另一个源文件。
 
 ## 快速开始
 
